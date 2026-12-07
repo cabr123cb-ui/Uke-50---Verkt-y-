@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4d9140"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Eir – Treningslogg</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#292d25;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:760px;margin:auto;padding:12px 10px 38px}.top{background:#fff;border:1px solid #e3e8dc;border-radius:17px;padding:15px;margin-bottom:12px;box-shadow:0 3px 12px #26351b0d}
+.eyebrow{font-size:11px;font-weight:850;letter-spacing:.12em;color:#578d45}.top h1{font-size:23px;margin:4px 0}.sub{font-size:13px;color:#697363;margin:4px 0 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}.tab{border:1px solid #dce5d5;background:#fff;color:#475640;border-radius:11px;padding:11px 5px;font-weight:750;font-size:13px}.tab.active{background:#e7f1e2;border-color:#8eaf80;color:#315f2c}
+.panel{display:none}.panel.active{display:block}.card{background:#fff;border:1px solid #e3e8dc;border-radius:15px;padding:14px;margin:10px 0}.card h2{font-size:18px;margin:0 0 4px}.muted{font-size:12px;color:#70796a;margin:0 0 10px}
+.skill{display:grid;grid-template-columns:1fr 145px;gap:8px;align-items:center;padding:9px 0;border-top:1px solid #edf0e9}.skill:first-of-type{border-top:0}.skill label{font-size:14px;font-weight:600}.skill select, input,textarea{font:inherit;color:#30372c;border:1px solid #d8e1d1;border-radius:9px;background:#fff;padding:9px;width:100%;min-width:0}.skill select{font-size:12px;padding:8px}
+label.field{display:block;font-size:12px;font-weight:750;color:#5a6652;margin:10px 0 5px}.field input,.field textarea,.field select{margin-top:5px}.field textarea{min-height:66px;resize:vertical}
+.btn{border:0;background:#4d9140;color:white;border-radius:10px;padding:11px 15px;font-weight:750;font-size:14px;width:100%;margin-top:12px}.btn.secondary{background:#eef3e9;color:#42613a;border:1px solid #d7e3ce}
+.logitem{border-top:1px solid #edf0e9;padding:12px 0}.logitem:first-child{border-top:0}.logitem strong{font-size:14px}.logitem p{font-size:13px;margin:5px 0;color:#596151;white-space:pre-wrap}.tag{display:inline-block;background:#edf3e8;color:#47673e;border-radius:20px;padding:3px 8px;font-size:11px;font-weight:750;margin-right:5px}
+.empty{font-size:13px;color:#7a8273;padding:12px 0}.foot{font-size:11px;color:#7b8374;text-align:center;padding:10px}
+@media(max-width:420px){.skill{grid-template-columns:1fr 132px}.tab{font-size:12px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="eyebrow">🐾 EIR · MIN TRENING</div><h1>Treningslogg</h1><p class="sub">En enkel oversikt over trening, utvikling og det vi vil huske.</p></header>
+<nav class="tabs">
+<button class="tab active" data-tab="logg">Dagens økt</button><button class="tab" data-tab="ferdighet">Ferdigheter</button><button class="tab" data-tab="historikk">Historikk</button>
+</nav>
+<section id="logg" class="panel active">
+<div class="card"><h2>Registrer en økt</h2><p class="muted">Fyll inn det du husker. Det trenger ikke være mer.</p>
+<label class="field">Dato<input type="date" id="date"></label>
+<label class="field">Område<select id="area"><option>LP</option><option>Rallylydighet</option><option>Nosework</option><option>Hverdag</option></select></label>
+<label class="field">Hva trente vi på?<textarea id="what" placeholder="F.eks. fri ved fot – vendinger"></textarea></label>
+<label class="field">Hvordan gikk det?<select id="result"><option value="">Velg hvis du vil</option><option>Veldig bra</option><option>På vei</option><option>Utfordrende</option><option>Blandet</option></select></label>
+<label class="field">Hva vil jeg huske?<textarea id="remember" placeholder="Hva fungerte? Hva la jeg merke til?"></textarea></label>
+<label class="field">Hva kan vi gjøre neste gang?<textarea id="next" placeholder="Et lite forslag til fortsettelsen"></textarea></label>
+<button class="btn" id="save">Lagre treningsøkt</button>
+</div>
+<div class="card"><h2>Siste økter</h2><div id="recent" class="empty">Ingen økter registrert ennå.</div></div>
+</section>
+<section id="ferdighet" class="panel">
+<div class="card"><h2>Ferdighetsoversikt</h2><p class="muted">Dette er ikke en «ferdig»-liste. Endre status når ferdigheten utvikler seg, og husk at alt kan vedlikeholdes.</p><div id="skills"></div></div>
+</section>
+<section id="historikk" class="panel">
+<div class="card"><h2>Treningshistorikk</h2><p class="muted">Alle øktene dine samlet på ett sted.</p><div id="history" class="empty">Ingen økter registrert ennå.</div><button class="btn secondary" id="export">Last ned sikkerhetskopi</button></div>
+</section>
+<p class="foot">Data lagres automatisk på denne enheten i nettleseren. Ta sikkerhetskopi hvis du bytter mobil.</p>
+</main>
+<script>
+const defaults={
+"LP":["Utgangsstilling","Fri ved fot","Vendinger og holdter","Tempoendringer","Innkalling","Dekk fra holdt","Ruta","Hopp over hinder","Apport – grip og holde","Apport – opptak","Apport – avlevering","Avstandsskifter","Kjedetrening","Start og inngang på banen"],
+"Rallylydighet":["Skiltforståelse","Skiltoverganger","Posisjoner","Høyrehandling","Venstrehandling","Front og avslutninger","Svinger og vendinger","Tempoendringer","Bånd og lineføring","Banegjennomgang","Start og avslutning","Konkurranselik trening"],
+"Nosework":["Esker","Innendørssøk","Utendørssøk","Kjøretøy","Høyder","Trange områder","Ulike underlag","Forstyrrelser","Utholdenhet","Selvstendighet","Markering","Søksmønster og systematikk"],
+"Hverdag":["Innkalling","Gå pent i bånd","Passeringer","Ro på teppe","Vente og bli","Kontakt ute","Håndtering","Biltrening","Miljøtrening","Ro rundt forstyrrelser"]
+};
+const key='eir-training-log-v1';
+let data=JSON.parse(localStorage.getItem(key)||'{"logs":[],"statuses":{}}');
+const saveData=()=>localStorage.setItem(key,JSON.stringify(data));
+document.getElementById('date').value=new Date().toISOString().slice(0,10);
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active');}));
+function renderSkills(){const root=document.getElementById('skills');root.innerHTML='';Object.entries(defaults).forEach(([area,items])=>{const box=document.createElement('div');box.className='card';box.innerHTML='<h2>'+area+'</h2><p class="muted">Velg status – dette kan endres når som helst.</p>';items.forEach(item=>{const row=document.createElement('div');row.className='skill';const label=document.createElement('label');label.textContent=item;const sel=document.createElement('select');sel.innerHTML='<option value="">Ikke vurdert</option><option>Trenger fokus</option><option>Jobber med</option><option>Godt etablert – vedlikehold</option>';sel.value=data.statuses[area+'|'+item]||'';sel.addEventListener('change',()=>{data.statuses[area+'|'+item]=sel.value;saveData();});row.append(label,sel);box.append(row);});root.append(box);});}
+function makeLog(log){const el=document.createElement('div');el.className='logitem';const d=log.date?new Date(log.date+'T12:00:00').toLocaleDateString('no-NO'):'Udatert';el.innerHTML='<span class="tag">'+esc(log.area)+'</span><span class="muted">'+d+'</span><br><strong>'+esc(log.what||'Treningsøkt')+'</strong>';[['Resultat',log.result],['Husk',log.remember],['Neste gang',log.next]].forEach(([k,v])=>{if(v){const p=document.createElement('p');p.textContent=k+': '+v;el.append(p);}});return el;}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderLogs(){const recent=document.getElementById('recent'),history=document.getElementById('history');recent.innerHTML='';history.innerHTML='';if(!data.logs.length){recent.textContent='Ingen økter registrert ennå.';history.textContent='Ingen økter registrert ennå.';recent.className=history.className='empty';return;}recent.className=history.className='';data.logs.slice(0,3).forEach(l=>recent.append(makeLog(l)));data.logs.forEach(l=>history.append(makeLog(l)));}
+document.getElementById('save').addEventListener('click',()=>{const log={date:document.getElementById('date').value,area:document.getElementById('area').value,what:document.getElementById('what').value.trim(),result:document.getElementById('result').value,remember:document.getElementById('remember').value.trim(),next:document.getElementById('next').value.trim()};if(!log.what&&!log.remember&&!log.next){alert('Skriv gjerne inn minst én ting fra økten.');return;}data.logs.unshift(log);saveData();['what','remember','next'].forEach(id=>document.getElementById(id).value='');document.getElementById('result').value='';renderLogs();alert('Økten er lagret ❤️');});
+document.getElementById('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='eir-treningslogg-sikkerhetskopi.json';a.click();URL.revokeObjectURL(a.href);});
+renderSkills();renderLogs();
+</script></body></html>
